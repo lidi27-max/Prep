@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take an Interview — Solo Practice</title>
+<style>
+:root{--navy:#002060;--teal:#1C7293;--pale:#E8EEF8}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#1c2333}
+header{background:var(--navy);color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:18px}.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;color:var(--navy)}button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--navy);color:#fff}
+button.alt{background:var(--pale);color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.sel{padding:12px 16px;border:2px solid var(--pale);background:#fff;color:var(--navy);border-radius:10px}.sel.on{border-color:var(--navy);background:var(--pale);font-weight:bold}
+.big{font-size:56px;text-align:center;color:var(--navy);font-weight:bold;min-height:70px}.q{font-size:22px;line-height:1.45;margin:10px 0;padding:14px;background:var(--pale);border-radius:10px}
+.meta{font-size:13px;color:#566}.hide{display:none}.status{text-align:center;color:var(--teal);font-size:16px;min-height:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e1e6f0;padding:6px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff}
+.tr{background:#fafbfe;border:1px solid #e1e6f0;border-radius:8px;padding:10px;margin:8px 0;font-size:15px;line-height:1.5}
+.warn{background:#fff7e0;border:1px solid #f0d98a;border-radius:8px;padding:10px;font-size:13px;margin-bottom:12px}
+.tip{background:#eaf6f0;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+</style></head><body>
+<header><h1>Take an Interview — Solo Practice</h1><p>The interviewer asks four questions. You answer each one for 45 seconds with no preparation time. No notes.</p></header>
+<main>
+<div id="setup" class="card">
+<div class="warn">Use Chrome or Edge, and allow the microphone. Your voice is recorded in this browser. Chrome and Edge send the voice to their speech service to write the transcript. Nothing is sent to your teacher by this page: download your recordings and upload them to Canvas when your teacher asks.</div>
+<h2>Choose a topic</h2><div class="row" id="topicRow"></div>
+<p class="meta">No notes, no pen, no phone. In the real test there is no preparation time, so start speaking right after the beep.</p>
+<button id="go" disabled>Start the interview</button></div>
+
+<div id="run" class="card hide">
+<h2 id="runTitle"></h2><div id="intro" class="q hide"></div>
+<div class="meta" id="qn"></div><div class="q" id="qtext"></div>
+<div class="status" id="status"></div><div class="big" id="time"></div>
+<div class="row" style="justify-content:center"><button id="stop" class="alt hide">Finish my answer</button></div>
+<div id="after" class="hide"><h2>Your answer</h2><div class="tr" id="tr"></div><div id="stats"></div><div class="tip" id="tip"></div>
+<audio id="play" controls style="width:100%"></audio>
+<div class="row"><a id="dl" download><button class="alt" type="button">Download recording</button></a><button id="retry" class="alt">Try this question again</button><button id="next">Next question</button></div></div>
+</div>
+
+<div id="done" class="card hide"><h2>Interview finished</h2><div id="sum"></div>
+<p class="meta">Listen to each recording. Choose the one you want to upload to Canvas. Remember: relevance, elaboration, delivery, language use.</p><button id="again" class="alt">Choose another topic</button></div>
+<p class="note meta">Questions written for this course, following the Take an Interview format described in the ETS Official Guide to the TOEFL iBT Test. The word and filler counts come from automatic speech recognition and are only a guide.</p>
+</main>
+<script>
+const BANK={"travel": {"title": "Getting Around", "pic": "🚌", "intro": "You have agreed to take part in a research study about how students travel. You will have a short online interview with a researcher.", "qs": [["Habit", "How do you usually get to your university or workplace? Tell me about your usual route and how long it takes."], ["Preference", "Would you rather travel by public transportation or by private car? Why?"], ["Opinion", "Some people believe cities should make car use more expensive to reduce traffic. Do you agree or disagree? Explain your answer."], ["Future", "How do you think the way people travel to work or school will change in the next fifteen years? Why?"]]}, "language": {"title": "Learning Languages", "pic": "🗣️", "intro": "You have agreed to take part in a research study about language learning. You will have a short online interview with a researcher.", "qs": [["Habit", "What languages have you studied, and how do you usually practice them outside of class?"], ["Experience", "Tell me about a time when you used English to communicate with someone. How did it go?"], ["Opinion", "Some people say that the best way to learn a language is to live in another country. Do you agree or disagree? Why?"], ["Hypothetical", "Imagine that every university student had to learn a third language. Would that be a good idea? Why or why not?"]]}, "freetime": {"title": "Free Time and Weekends", "pic": "🎨", "intro": "You have agreed to take part in a research study about how people spend their free time. You will have a short online interview with a researcher.", "qs": [["Habit", "What do you usually do on weekends? Tell me about a typical Saturday."], ["Preference", "Do you prefer spending your free time with friends or by yourself? Why?"], ["Opinion", "Many people believe that free time should be used for something productive instead of just relaxing. Do you agree or disagree? Explain."], ["Hypothetical", "If your university gave students one free afternoon every week with no classes, how should students spend it? Why?"]]}, "community": {"title": "Volunteering and Community", "pic": "🤝", "intro": "You have agreed to take part in a research study about community involvement. You will have a short online interview with a researcher.", "qs": [["Experience", "Have you ever helped in your community or at your school, for example at an event or a clean-up? What did you do?"], ["Experience", "Tell me about a time when someone helped you when you really needed it. What happened?"], ["Opinion", "Some people think universities should require students to do volunteer work before they graduate. Do you agree or disagree? Why?"], ["Broader issue", "What do you think is the best way to get young people more involved in their communities? Why?"]]}};const KEYS=Object.keys(BANK);const $=id=>document.getElementById(id);
+const TIPS={Habit:'Question type: personal habit. Answer in the first sentence, then add two or three details: when, where, how long.',Preference:'Question type: preference. Choose one side clearly, give a reason and a short example from your own life.',Opinion:'Question type: opinion. Say your position, give a reason, add an example, and close by restating your position.',Future:'Question type: future prediction. Say what will change, why, and one result for people or society.',Experience:'Question type: personal experience. Use situation, action and result: what happened, what you did, how it ended.',Hypothetical:'Question type: hypothetical. Say what you would do, give a reason, and imagine what would happen next.','Broader issue':'Question type: broader issue. Give one idea, a reason, and an example. Use a contrast to fill the time.'};
+const CONN=['because','for example','for instance','however','also','so','but','although','as a result','in addition','on the other hand','that is why','first','second','in my opinion','i think','i believe'];
+let tk=null,qi=0,res=[],stream=null,mr=null,chunks=[],rec=null,txt='',timer=null,t0=0,ac=null,fin=false,url=null;
+KEYS.forEach(k=>{const b=document.createElement('button');b.className='sel';b.textContent=BANK[k].pic+' '+BANK[k].title;b.onclick=()=>{tk=k;[...$('topicRow').children].forEach(c=>c.classList.toggle('on',c===b));$('go').disabled=false};$('topicRow').appendChild(b)});
+function show(id){['setup','run','done'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+$('go').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('The microphone is blocked. Allow it in the browser and try again.');return}
+ qi=0;res=[];show('run');$('runTitle').textContent=BANK[tk].pic+' '+BANK[tk].title;ask()};
+function ask(){$('after').classList.add('hide');$('stop').classList.add('hide');$('time').textContent='';const q=BANK[tk].qs[qi];$('qn').textContent='Question '+(qi+1)+' of 4';$('qtext').textContent='Listen...';
+ if(qi===0){$('intro').classList.remove('hide');$('intro').textContent=BANK[tk].intro}else $('intro').classList.add('hide');
+ $('status').textContent='The interviewer is speaking.';
+ let done=false;const go=()=>{if(done)return;done=true;$('qtext').textContent=q[1];begin()};
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance((qi===0?BANK[tk].intro+' ':'')+q[1]);u.lang='en-US';u.rate=.95;u.onend=go;u.onerror=go;speechSynthesis.speak(u);setTimeout(go,25000)}catch(e){go()}}
+function begin(){$('status').textContent='Speak after the beep. No notes.';setTimeout(()=>{beep();start()},700)}
+function start(){chunks=[];txt='';fin=false;
+ try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{};mr.start()}catch(e){mr=null}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;rec=null;
+ if(SR){rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)txt+=e.results[i][0].transcript+' '};rec.onend=()=>{if(!fin){try{rec.start()}catch(e){}}};try{rec.start()}catch(e){}}
+ let t=45;t0=Date.now();$('status').textContent='Speaking time';$('time').textContent=t;$('stop').classList.remove('hide');
+ timer=setInterval(()=>{t--;$('time').textContent=t>0?t:'';if(t<=0)finish()},1000)}
+$('stop').onclick=()=>finish();
+function finish(){if(fin)return;fin=true;clearInterval(timer);beep();const secs=Math.min(45,Math.round((Date.now()-t0)/1000));$('stop').classList.add('hide');$('time').textContent='';$('status').textContent='Processing...';
+ try{rec&&rec.stop()}catch(e){}
+ const done=()=>{const blob=new Blob(chunks,{type:(mr&&mr.mimeType)||'audio/webm'});report(blob,secs)};
+ if(mr&&mr.state!=='inactive'){mr.onstop=()=>setTimeout(done,400);mr.stop()}else setTimeout(done,400)}
+function report(blob,secs){const t=txt.trim();const words=t?t.split(/\s+/).length:0;const low=' '+t.toLowerCase()+' ';
+ const fill=(low.match(/ (um|uh|er|erm|hmm) /g)||[]).length+(low.match(/ like /g)||[]).length;
+ const conn=CONN.filter(c=>low.includes(' '+c+' '));
+ const q=BANK[tk].qs[qi];res[qi]={type:q[0],words,secs,fill,conn:conn.length,blob};
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('play').src=url;$('dl').href=url;$('dl').download='interview_'+tk+'_Q'+(qi+1)+'.webm';
+ $('tr').textContent=t||'(No transcript. The browser could not write your words. You can still listen to the recording.)';
+ $('stats').innerHTML='<table><tr><th>Words</th><th>Seconds</th><th>Fillers</th><th>Connectors</th></tr><tr><td>'+words+(words<80?' (aim for about 100)':'')+'</td><td>'+secs+'</td><td>'+fill+'</td><td>'+(conn.length?conn.join(', '):'none heard')+'</td></tr></table>';
+ $('tip').textContent=TIPS[q[0]]||'';$('status').textContent='';$('after').classList.remove('hide');
+ $('next').textContent=qi<3?'Next question':'Finish'}
+$('retry').onclick=ask;
+$('next').onclick=()=>{if(qi<3){qi++;ask()}else{show('done');let r='<table><tr><th>Q</th><th>Type</th><th>Words</th><th>Seconds</th><th>Fillers</th></tr>';res.forEach((x,i)=>r+='<tr><td>'+(i+1)+'</td><td>'+x.type+'</td><td>'+x.words+'</td><td>'+x.secs+'</td><td>'+x.fill+'</td></tr>');$('sum').innerHTML=r+'</table>';stream&&stream.getTracks().forEach(t=>t.stop())}};
+$('again').onclick=()=>show('setup');
+</script></body></html>

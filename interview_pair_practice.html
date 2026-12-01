@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take an Interview — Pair Practice</title>
+<style>
+:root{--navy:#002060;--teal:#1C7293;--pale:#E8EEF8;--ok:#1b7f4b;--bad:#b3261e}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#1c2333}
+header{background:var(--navy);color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--navy);color:#fff}
+button.alt{background:var(--pale);color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.sel{padding:12px 16px;border:2px solid var(--pale);background:#fff;color:var(--navy);border-radius:10px}
+.sel.on{border-color:var(--navy);background:var(--pale);font-weight:bold}
+.big{font-size:56px;text-align:center;color:var(--navy);font-weight:bold;min-height:70px}
+.q{font-size:22px;line-height:1.45;margin:10px 0;padding:14px;background:var(--pale);border-radius:10px}
+.meta{font-size:13px;color:#566}.hide{display:none}
+.dots{display:flex;gap:6px;justify-content:center;margin:8px 0}.dots i{width:12px;height:12px;border-radius:50%;background:#cfd6e6}.dots i.cur{background:var(--navy)}.dots i.done{background:var(--teal)}
+label.ck{display:block;padding:10px;border:2px solid #e1e6f0;border-radius:8px;margin:6px 0;cursor:pointer}
+label.ck input{margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e1e6f0;padding:6px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff}
+.note{font-size:12px;color:#667;margin-top:14px}
+.status{text-align:center;color:var(--teal);font-size:16px;min-height:22px}
+</style></head><body>
+<header><h1>Take an Interview — Pair Practice</h1><p>One partner is the interviewer. The other answers for 45 seconds. Then you check the answer together and swap.</p></header>
+<main>
+<div id="setup" class="card">
+<h2>1. Choose a topic</h2>
+<div class="row" id="topicRow"></div>
+<h2 style="margin-top:14px">2. Choose the questions</h2>
+<div class="row"><button class="sel on" id="n2">Questions 1 and 2</button><button class="sel" id="n4">All four questions</button></div>
+<p class="meta"><b>Interviewer:</b> read the question aloud to your partner and press Start timer as soon as you finish. Your partner answers with no preparation and no notes. <b>Speaker:</b> look at your partner, not at the screen. Use the same page to swap roles: the new interviewer chooses a different topic.</p>
+<button id="go" disabled>Start</button>
+</div>
+
+<div id="run" class="card hide">
+<h2 id="runTitle"></h2>
+<div class="dots" id="dots"></div>
+<div id="introBox" class="q hide"></div>
+<div class="meta" id="qtype" style="text-align:center"></div>
+<div class="q" id="qtext"></div>
+<div class="row" style="justify-content:center"><button id="hear" class="alt">Hear the question (computer voice)</button><button id="start">Start timer</button></div>
+<div class="big" id="time"></div>
+<div class="status" id="status"></div>
+<div id="rubric" class="hide">
+<h2>Interviewer: what did you hear?</h2>
+<label class="ck"><input type="checkbox" data-k="Answered the question directly"> The answer started right away and answered the question that was asked.</label>
+<label class="ck"><input type="checkbox" data-k="Gave a reason and an example or detail"> It included a reason and an example or a detail.</label>
+<label class="ck"><input type="checkbox" data-k="Kept speaking, no long pauses"> The speaker kept going for most of the 45 seconds, with no long pauses.</label>
+<label class="ck"><input type="checkbox" data-k="Clear pronunciation and natural rhythm"> I understood every idea. The voice went down at the end of sentences.</label>
+<p class="meta">Tell your partner one thing that was good and one thing to change. Then press Next.</p>
+<button id="next">Next question</button>
+</div>
+<div id="done" class="hide"><h2>Round finished</h2><div id="sumTable"></div>
+<p class="meta">Swap roles now. The new interviewer chooses a different topic.</p>
+<button id="again" class="alt">Choose another topic</button></div>
+</div>
+<p class="note">Questions written for this course, following the Take an Interview format described in the ETS Official Guide to the TOEFL iBT Test (four questions on one topic, 45 seconds each, no preparation time). Practice only: nothing is saved or graded.</p>
+</main>
+<script>
+const BANK={"travel": {"title": "Getting Around", "pic": "🚌", "intro": "You have agreed to take part in a research study about how students travel. You will have a short online interview with a researcher.", "qs": [["Habit", "How do you usually get to your university or workplace? Tell me about your usual route and how long it takes."], ["Preference", "Would you rather travel by public transportation or by private car? Why?"], ["Opinion", "Some people believe cities should make car use more expensive to reduce traffic. Do you agree or disagree? Explain your answer."], ["Future", "How do you think the way people travel to work or school will change in the next fifteen years? Why?"]]}, "language": {"title": "Learning Languages", "pic": "🗣️", "intro": "You have agreed to take part in a research study about language learning. You will have a short online interview with a researcher.", "qs": [["Habit", "What languages have you studied, and how do you usually practice them outside of class?"], ["Experience", "Tell me about a time when you used English to communicate with someone. How did it go?"], ["Opinion", "Some people say that the best way to learn a language is to live in another country. Do you agree or disagree? Why?"], ["Hypothetical", "Imagine that every university student had to learn a third language. Would that be a good idea? Why or why not?"]]}, "freetime": {"title": "Free Time and Weekends", "pic": "🎨", "intro": "You have agreed to take part in a research study about how people spend their free time. You will have a short online interview with a researcher.", "qs": [["Habit", "What do you usually do on weekends? Tell me about a typical Saturday."], ["Preference", "Do you prefer spending your free time with friends or by yourself? Why?"], ["Opinion", "Many people believe that free time should be used for something productive instead of just relaxing. Do you agree or disagree? Explain."], ["Hypothetical", "If your university gave students one free afternoon every week with no classes, how should students spend it? Why?"]]}, "community": {"title": "Volunteering and Community", "pic": "🤝", "intro": "You have agreed to take part in a research study about community involvement. You will have a short online interview with a researcher.", "qs": [["Experience", "Have you ever helped in your community or at your school, for example at an event or a clean-up? What did you do?"], ["Experience", "Tell me about a time when someone helped you when you really needed it. What happened?"], ["Opinion", "Some people think universities should require students to do volunteer work before they graduate. Do you agree or disagree? Why?"], ["Broader issue", "What do you think is the best way to get young people more involved in their communities? Why?"]]}};const KEYS=Object.keys(BANK);
+let tk=null,nq=2,qi=0,ac=null,timer=null,marks=[];
+const $=id=>document.getElementById(id);
+function show(id){['setup','run'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+KEYS.forEach(k=>{const b=document.createElement('button');b.className='sel';b.textContent=BANK[k].pic+' '+BANK[k].title;b.onclick=()=>{tk=k;[...$('topicRow').children].forEach(c=>c.classList.toggle('on',c===b));$('go').disabled=false};$('topicRow').appendChild(b)});
+$('n2').onclick=()=>{nq=2;$('n2').classList.add('on');$('n4').classList.remove('on')};$('n4').onclick=()=>{nq=4;$('n4').classList.add('on');$('n2').classList.remove('on')};
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function dots(){const el=$('dots');el.innerHTML='';for(let j=0;j<nq;j++){const d=document.createElement('i');if(j<qi)d.className='done';else if(j===qi)d.className='cur';el.appendChild(d)}}
+$('go').onclick=()=>{qi=0;marks=[];$('done').classList.add('hide');show('run');$('runTitle').textContent=BANK[tk].pic+' '+BANK[tk].title+' — Interviewer';render()};
+function render(){dots();$('rubric').classList.add('hide');$('time').textContent='';$('status').textContent='Read the question aloud, then press Start timer.';
+ const q=BANK[tk].qs[qi];$('qtype').textContent='Question '+(qi+1)+' of '+nq;$('qtext').textContent=q[1];
+ if(qi===0){$('introBox').classList.remove('hide');$('introBox').textContent=BANK[tk].intro}else $('introBox').classList.add('hide');
+ $('start').disabled=false;$('hear').disabled=false;document.querySelectorAll('#rubric input').forEach(c=>c.checked=false)}
+$('hear').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(BANK[tk].qs[qi][1]);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+$('start').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('start').disabled=true;$('hear').disabled=true;beep();let t=45;$('time').textContent=t;$('status').textContent='The speaker answers now.';
+ timer=setInterval(()=>{t--;$('time').textContent=t>0?t:'';if(t<=0){clearInterval(timer);beep();$('status').textContent='Time is up.';$('rubric').classList.remove('hide')}},1000)};
+$('next').onclick=()=>{const k=[...document.querySelectorAll('#rubric input')].filter(c=>c.checked).map(c=>c.dataset.k);marks[qi]=k;
+ if(qi<nq-1){qi++;render()}else finish()};
+function finish(){$('rubric').classList.add('hide');$('qtext').textContent='';$('qtype').textContent='';$('introBox').classList.add('hide');$('status').textContent='';$('time').textContent='';$('start').classList.add('hide');$('hear').classList.add('hide');$('dots').innerHTML='';
+ let rows='<table><tr><th>Question</th><th>Checks</th><th>Missing</th></tr>';const ALL=['Answered the question directly','Gave a reason and an example or detail','Kept speaking, no long pauses','Clear pronunciation and natural rhythm'];
+ marks.forEach((m,i)=>{rows+='<tr><td>Q'+(i+1)+'</td><td>'+m.length+' of 4</td><td>'+(ALL.filter(a=>!m.includes(a)).join('; ')||'Nothing')+'</td></tr>'});
+ $('sumTable').innerHTML=rows+'</table>';$('done').classList.remove('hide')}
+$('again').onclick=()=>{$('start').classList.remove('hide');$('hear').classList.remove('hide');show('setup')};
+</script></body></html>
