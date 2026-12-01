@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen and Repeat — Daily Check</title>
+<style>
+:root{--navy:#002060;--teal:#1C7293;--pale:#E8EEF8;--ok:#1b7f4b;--mid:#b26a00;--bad:#b3261e}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#1c2333}
+header{background:var(--navy);color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--navy);color:#fff}
+button.alt{background:var(--pale);color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.sel{padding:12px 16px;border:2px solid var(--pale);background:#fff;color:var(--navy);border-radius:10px}
+.sel.on{border-color:var(--navy);background:var(--pale);font-weight:bold}
+.big{font-size:44px;text-align:center;color:var(--navy);font-weight:bold;min-height:56px}
+.status{text-align:center;color:var(--teal);font-size:16px;min-height:22px}
+.sent{font-size:22px;line-height:1.5;margin:10px 0;text-align:center}
+.meta{font-size:13px;color:#566}
+.dots{display:flex;gap:6px;justify-content:center;margin:8px 0}.dots i{width:12px;height:12px;border-radius:50%;background:#cfd6e6}.dots i.cur{background:var(--navy)}.dots i.done{background:var(--teal)}
+.hide{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e1e6f0;padding:6px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff}
+.w-ok{color:#1b7f4b}.w-diff{color:#b26a00;border-bottom:3px solid #b26a00}.w-miss{color:#b3261e;border-bottom:3px solid #b3261e;font-weight:bold}
+.live{color:#b3261e;font-size:13px;text-align:center;min-height:18px}
+.warn{color:#b3261e;font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-size:12px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--navy);font-weight:bold}
+textarea{width:100%;height:120px;font:13px Arial;margin-top:8px}
+.note{font-size:12px;color:#667;margin-top:14px}
+</style></head><body>
+<header><h1>Listen and Repeat — Daily Check</h1><p>Seven sentences. Listen once, repeat after the beep, and see exactly which words the page heard.</p></header>
+<main>
+<div id="setup" class="card">
+<h2>1. Choose today's round</h2>
+<div class="row" id="setRow"></div>
+<p class="meta" id="todayNote"></p>
+<p class="meta">Use headphones if you can, so the page hears your voice and not the speaker. Speak clearly after the beep. Allow the microphone when your browser asks.</p>
+<p class="meta" id="srNote"></p>
+<p class="warn hide" id="warn"></p>
+<button id="go" disabled>Start</button>
+<details><summary>Quick tips (choose the ones that work for you)</summary>
+<p class="meta">1. Check yourself every day: this page shows the words you missed. 2. Do the little things: final s, a, the, and other small words. 3. For long sentences, write only the first letter of each word. 4. Listen first, look second: you can even close your eyes. 5. Listen in chunks of words that go together. 6. Practice every day and keep your error log.</p></details>
+</div>
+
+<div id="spk" class="card hide">
+<h2 id="spkTitle"></h2>
+<div class="dots" id="spkDots"></div>
+<div id="scene" style="text-align:center;font-size:64px;line-height:1.2;margin:6px 0"></div>
+<div class="status" id="spkStatus"></div>
+<div class="big" id="spkTime"></div><div class="live" id="live"></div>
+<div class="row" style="justify-content:center"><button id="play">Play sentence</button><button class="alt" id="next" disabled>Next sentence</button></div>
+<div class="sent" id="spkSent"></div>
+<div id="spkCheck" class="hide" style="text-align:center"><div class="meta" id="spkHeard"></div><p id="spkFix" class="meta"></p></div>
+<p class="meta" id="spkInfo" style="text-align:center"></p>
+<div id="done" class="hide"><h2>Round finished</h2><p id="doneScore"></p><div id="doneTable"></div>
+<p class="meta">Copy these lines into your error log. Words you miss often are the ones to practice again tomorrow.</p>
+<textarea id="logText" readonly></textarea>
+<div class="row"><button id="copy" class="alt">Copy for my error log</button><button id="again" class="alt">Choose another round</button></div></div>
+</div>
+<p class="note">Original sentences written for this course, following the Listen and Repeat format described in the ETS Official Guide to the TOEFL iBT Test (seven sentences, getting longer). The voice is the computer voice of your device. Practice only: nothing is saved or graded. When the automatic check is on, your browser sends your voice to its speech service to turn it into text.</p>
+</main>
+<script>
+const DATA={"shuttle": {"title": "Campus Shuttle", "pic": "🚌", "sents": ["The shuttle leaves every ten minutes.", "Please keep your bags off the empty seats.", "The last shuttle leaves at ten thirty from the library.", "Students with a valid card can ride the shuttle for free.", "Wheelchair users should wait at the front door of the shuttle.", "If you miss the last shuttle, the security office can call a taxi for you.", "Drivers will announce each stop, so please listen carefully before you leave the vehicle."]}, "health": {"title": "Student Health Center", "pic": "🏥", "sents": ["The clinic opens at nine o'clock.", "Please show your student card at the front desk.", "Appointments with a nurse can be booked online or by phone.", "Free flu shots are available every Wednesday afternoon.", "Counseling services are free and completely private.", "The pharmacy is located on the second floor, next to the elevator.", "If you feel sick during an exam, tell your instructor before you visit the clinic."]}, "language": {"title": "Language Center", "pic": "🎧", "sents": ["The conversation group meets on Tuesdays.", "Our tutors can help you with writing.", "Students can borrow headphones and practice listening every day.", "The writing workshop has been moved to room two fourteen on Thursday.", "Please bring a pen and your student card to the placement test.", "Everyone who registers online will receive a confirmation email within two days.", "The center closes early on Fridays, so please plan your visit before three o'clock."]}, "abroad": {"title": "Study Abroad Office", "pic": "🌍", "sents": ["The information session starts at noon.", "Applications are due next Friday.", "Students need a valid passport to apply for the program.", "The scholarship covers tuition but not travel or housing.", "Advisors can answer questions about credit transfer.", "Advisors can answer questions about courses abroad and credit transfer.", "Before you submit your application, please make sure that your transcript has been uploaded."]}};
+const KEYS=Object.keys(DATA);
+const SECS=[8,8,10,10,10,12,12];
+let setK=null,i=0,heard='',rec=null,useAuto=false,timer=null,res={},ac=null,utter=null;
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function show(id){['setup','spk'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+const today=Math.floor(Date.now()/86400000);const todayK=KEYS[today%KEYS.length];
+const setRow=$('setRow');
+KEYS.forEach(k=>{const b=document.createElement('button');b.className='sel';b.textContent=DATA[k].pic+' '+DATA[k].title+(k===todayK?'  (today)':'');b.onclick=()=>pick(k,b);b.id='s_'+k;setRow.appendChild(b)});
+function pick(k,b){setK=k;[...setRow.children].forEach(c=>c.classList.toggle('on',c===b));$('go').disabled=false}
+pick(todayK,$('s_'+todayK));$('todayNote').textContent='The round of the day is marked. You can choose a different one, or do all four.';
+$('srNote').textContent=SR?'Automatic check is on (Chrome or Edge).':'This browser cannot listen to you, so the automatic check is off. Use Chrome or Edge on a computer to see which words you missed.';
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function dots(cur){const el=$('spkDots');el.innerHTML='';for(let j=0;j<7;j++){const d=document.createElement('i');if(j<cur)d.className='done';else if(j===cur)d.className='cur';el.appendChild(d)}}
+const NUM={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',30:'thirty'};
+function norm(t){return t.toLowerCase().replace(/[’]/g,"'").replace(/o'clock/g,'oclock').replace(/(\d+):(\d+)/g,'$1 $2').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(w=>NUM[w]||w)}
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let x=0;x<=m;x++){d[x]=[x];for(let y=1;y<=n;y++)d[x][y]=x?0:y}for(let x=1;x<=m;x++)for(let y=1;y<=n;y++)d[x][y]=Math.min(d[x-1][y]+1,d[x][y-1]+1,d[x-1][y-1]+(a[x-1]===b[y-1]?0:1));return d[m][n]}
+function similar(a,b){if(a===b)return true;if(a.length>=3&&b.length>=3&&(a.startsWith(b)||b.startsWith(a)))return true;return Math.min(a.length,b.length)>=4&&lev(a,b)<=2}
+function compare(sentence,said){
+ const shown=sentence.split(' ');const T=shown.map(w=>norm(w).join(' '));const H=norm(said);
+ const m=T.length,n=H.length,L=[];for(let x=0;x<=m;x++)L[x]=new Array(n+1).fill(0);
+ for(let x=m-1;x>=0;x--)for(let y=n-1;y>=0;y--)L[x][y]=T[x]===H[y]?L[x+1][y+1]+1:Math.max(L[x+1][y],L[x][y+1]);
+ const r=shown.map(w=>({w:w,st:'miss',said:''}));const used=new Array(n).fill(false);
+ let x=0,y=0;while(x<m&&y<n){if(T[x]===H[y]){r[x].st='ok';used[y]=true;x++;y++}else if(L[x+1][y]>=L[x][y+1])x++;else y++}
+ for(let a=0;a<m;a++){if(r[a].st!=='miss')continue;for(let q=0;q<n;q++){if(used[q])continue;if(similar(T[a],H[q])){r[a].st='diff';r[a].said=H[q];used[q]=true;break}}}
+ return r}
+function clean(w){return w.replace(/[.,!?]/g,'')}
+function speak(text,done){
+ try{speechSynthesis.cancel();utter=new SpeechSynthesisUtterance(text);utter.lang='en-US';utter.rate=.95;
+  const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));const pref=v.find(x=>/google|natural|aria|jenny|samantha/i.test(x.name))||v[0];if(pref)utter.voice=pref;
+  let fired=false;const fin=()=>{if(!fired){fired=true;done()}};utter.onend=fin;utter.onerror=fin;speechSynthesis.speak(utter);
+  setTimeout(()=>{if(!fired&&!speechSynthesis.speaking)fin()},text.length*180+3000)}catch(e){done()}}
+function startRec(){heard='';rec=null;if(!useAuto)return;
+ try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+  let fin='';rec.onresult=e=>{let tmp='';for(let k=e.resultIndex;k<e.results.length;k++){const q=e.results[k];if(q.isFinal)fin+=' '+q[0].transcript;else tmp+=' '+q[0].transcript}heard=(fin+' '+tmp).trim();$('live').textContent='Listening…'};
+  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){useAuto=false;$('live').textContent='Microphone blocked'}};
+  rec.start()}catch(e){rec=null;useAuto=false}}
+function showResult(){
+ const sent=DATA[setK].sents[i];const said=heard.trim();
+ if(!useAuto||!said){$('spkSent').textContent=sent;$('spkStatus').textContent=useAuto?'I could not hear you. Check your microphone and the volume of your voice.':'Time is up. Read the sentence and check yourself.';res[i]={sent:sent,ok:0,total:sent.split(' ').length,miss:[],diff:[],heard:false};return}
+ const r=compare(sent,said);$('spkSent').innerHTML=r.map(x=>'<span class="w-'+x.st+'">'+x.w+'</span>').join(' ');
+ const ok=r.filter(x=>x.st==='ok').length,diff=r.filter(x=>x.st==='diff'),miss=r.filter(x=>x.st==='miss');
+ $('spkCheck').classList.remove('hide');$('spkHeard').textContent='The page heard: '+said;
+ let fix=(!diff.length&&!miss.length)?'Every word matched. Well done!':ok+' of '+r.length+' words matched. '+(miss.length?'Missing (red): '+miss.map(x=>clean(x.w)).join(', ')+'. ':'')+(diff.length?'Sounded different (orange): '+diff.map(x=>clean(x.w)+' (heard: '+x.said+')').join(', ')+'. Check final s and ed.':'');
+ $('spkFix').textContent=fix+' The page can make mistakes: if you know you said a word correctly, trust your ear.';
+ res[i]={sent:sent,ok:ok,total:r.length,miss:r.filter(x=>x.st!=='ok').map(x=>clean(x.w)),diff:[],heard:true};
+ $('spkStatus').textContent='Time is up. Here is what the page heard:'}
+function finishTurn(){$('live').textContent='';
+ if(useAuto&&rec){let d=false;const go=()=>{if(d)return;d=true;showResult();enableNext()};rec.onend=go;try{rec.stop()}catch(e){go()}setTimeout(go,1800)}
+ else{showResult();enableNext()}}
+function enableNext(){$('next').disabled=false;$('next').textContent=i<6?'Next sentence':'Finish'}
+function startRound(){show('spk');$('done').classList.add('hide');$('play').classList.remove('hide');$('next').classList.remove('hide');$('spkTitle').textContent=DATA[setK].pic+' '+DATA[setK].title;res={};i=0;render()}
+function render(){$('scene').textContent=DATA[setK].pic;$('spkSent').textContent='';$('spkCheck').classList.add('hide');dots(i);$('spkStatus').textContent='Sentence '+(i+1)+' of 7';$('spkTime').textContent='';$('spkInfo').textContent='You will have '+SECS[i]+' seconds to repeat. You hear it only once.';$('play').disabled=false;$('next').disabled=true}
+$('go').onclick=async()=>{useAuto=!!SR;$('warn').classList.add('hide');
+ if(useAuto){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){useAuto=false;$('warn').textContent='The microphone is blocked, so the automatic check is off. You will see each sentence after you repeat it.';$('warn').classList.remove('hide')}}
+ startRound()};
+$('play').onclick=()=>{$('play').disabled=true;$('spkInfo').textContent='';$('spkStatus').textContent='Listen…';$('spkTime').textContent='';
+ speak(DATA[setK].sents[i],()=>{beep();startRec();$('spkStatus').textContent='Repeat now';let t=SECS[i];$('spkTime').textContent=t;timer=setInterval(()=>{t--;$('spkTime').textContent=t>0?t:'';if(t<=0){clearInterval(timer);finishTurn()}},1000)})};
+$('next').onclick=()=>{if(i<6){i++;render()}else finish()};
+function finish(){$('scene').textContent='';$('spkSent').textContent='';$('spkCheck').classList.add('hide');$('spkStatus').textContent='';$('spkTime').textContent='';$('spkDots').innerHTML='';$('play').classList.add('hide');$('next').classList.add('hide');$('spkInfo').textContent='';$('done').classList.remove('hide');
+ const heardAny=Object.values(res).some(x=>x.heard);const ok=Object.values(res).reduce((a,x)=>a+x.ok,0),tot=Object.values(res).reduce((a,x)=>a+x.total,0);
+ $('doneScore').textContent=heardAny?('Words matched: '+ok+' of '+tot+'.'):'The automatic check was not available this time. Check the sentences below against what you said.';
+ let rows='',log=[];const d=new Date().toLocaleDateString();
+ for(let j=0;j<7;j++){const x=res[j];if(!x)continue;const chk=x.miss.concat(x.diff);rows+='<tr><td>S'+(j+1)+'</td><td>'+x.sent+'</td><td>'+(x.heard?(chk.length?'<span class="tag" style="background:#b26a00">Check: '+chk.join(', ')+'</span>':'<span class="tag" style="background:#1b7f4b">All words</span>'):'')+'</td></tr>';if(chk.length)log.push('S'+(j+1)+': '+chk.join(', '))}
+ $('doneTable').innerHTML='<table>'+rows+'</table>';
+ $('logText').value=d+' — Listen and Repeat daily check ('+DATA[setK].title+')\n'+(log.length?log.join('\n'):'All words matched.')+'\nWhat I will practice: ';}
+$('copy').onclick=()=>{$('logText').select();try{navigator.clipboard.writeText($('logText').value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied'};
+$('again').onclick=()=>{$('copy').textContent='Copy for my error log';show('setup')};
+</script></body></html>
