@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take an Interview — Video Practice</title>
+<style>
+:root{--navy:#002060;--teal:#1C7293;--pale:#E8EEF8}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#1c2333}
+header{background:var(--navy);color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:820px;margin:0 auto;padding:18px}.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--navy);color:#fff}button.alt{background:var(--pale);color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+.sel{padding:12px 18px;border:2px solid var(--pale);background:#fff;color:var(--navy);border-radius:10px}.sel.on{border-color:var(--navy);background:var(--pale);font-weight:bold}
+video{width:100%;max-height:60vh;background:#000;border-radius:8px;display:block}
+.big{font-size:64px;text-align:center;color:var(--navy);font-weight:bold;min-height:80px}.bar{height:18px;background:var(--pale);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--teal)}
+.status{text-align:center;font-size:17px;color:var(--teal);min-height:24px;margin:8px 0}.meta{font-size:13px;color:#566}.hint{background:#fff7e0;border:1px solid #f0d98a;border-radius:8px;padding:10px;font-size:14px;margin:10px 0}
+</style></head><body>
+<header><h1>Take an Interview — Video Practice</h1><p>Watch the interviewer. When the video ends, you hear a beep and you answer out loud for 45 seconds. No notes.</p></header>
+<main><div class="card">
+<div class="row"><button class="sel on" id="b1">Video 1</button><button class="sel" id="b2">Video 2</button></div>
+<video id="v" playsinline preload="auto" controlsList="nodownload noplaybackrate"></video>
+<div class="status" id="status">Press Start. The video plays once.</div>
+<div class="big" id="time"></div><div class="bar" id="barw" style="visibility:hidden"><i id="bar"></i></div>
+<div class="hint" id="hint"></div>
+<div class="row"><button id="start">Start</button><button id="again" class="alt" disabled>Try this video again</button><button id="next" class="alt" disabled>Other video</button></div>
+<p class="meta">Speak out loud with the microphone of the meeting OFF. Start with your answer, give a reason, add an example. Do not repeat the question.</p>
+</div></main>
+<script>
+const V=[{src:'interview_video_q1.mp4',hint:'Structure: Choice, Reason, Example, Other side, Close.'},{src:'interview_video_q2.mp4',hint:'Structure: Feeling, Reason, Example, Other side, Close.'}];
+const $=id=>document.getElementById(id);let cur=0,ac=null,timer=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;g.gain.value=.3;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.3))}catch(e){}}
+function pick(i){cur=i;clearInterval(timer);$('b1').classList.toggle('on',i===0);$('b2').classList.toggle('on',i===1);$('v').src=V[i].src;$('v').load();$('hint').textContent=V[i].hint;$('time').textContent='';$('barw').style.visibility='hidden';$('status').textContent='Press Start. The video plays once.';$('start').disabled=false;$('again').disabled=true;$('next').disabled=true}
+$('b1').onclick=()=>pick(0);$('b2').onclick=()=>pick(1);
+$('start').onclick=async()=>{$('start').disabled=true;$('again').disabled=true;$('next').disabled=true;$('time').textContent='';$('barw').style.visibility='hidden';const v=$('v');v.currentTime=0;beep(660,.15);
+ $('status').textContent='Listen to the interviewer.';try{await v.play()}catch(e){$('status').textContent='The video could not play. Check your connection and try again.';$('start').disabled=false}};
+$('v').onended=()=>{beep(880,.4);let t=45;const t0=Date.now();$('status').textContent='Speak now. Microphone OFF in the meeting.';$('barw').style.visibility='visible';$('bar').style.width='100%';$('time').textContent=t;
+ timer=setInterval(()=>{const el=(Date.now()-t0)/1000;const left=Math.max(0,45-el);$('time').textContent=Math.ceil(left)||'';$('bar').style.width=(left/45*100)+'%';if(left<=0){clearInterval(timer);beep(880,.5);$('time').textContent='';$('status').textContent='Time is up! Stop speaking.';$('start').disabled=true;$('again').disabled=false;$('next').disabled=false}},200)};
+$('again').onclick=()=>{$('start').disabled=false;$('start').click()};
+$('next').onclick=()=>pick(1-cur);
+$('v').onerror=()=>{$('status').textContent='The video file was not found. Ask your teacher to check the page.'};
+pick(0);
+</script></body></html>
