@@ -65,9 +65,10 @@ const $=id=>document.getElementById(id);
 function show(id){['setup','run'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
 KEYS.forEach(k=>{const b=document.createElement('button');b.className='sel';b.textContent=BANK[k].pic+' '+BANK[k].title;b.onclick=()=>{tk=k;[...$('topicRow').children].forEach(c=>c.classList.toggle('on',c===b));$('go').disabled=false};$('topicRow').appendChild(b)});
 $('n2').onclick=()=>{nq=2;$('n2').classList.add('on');$('n4').classList.remove('on')};$('n4').onclick=()=>{nq=4;$('n4').classList.add('on');$('n2').classList.remove('on')};
-function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(f,d){try{unlock();const t=ac.currentTime,fr=(typeof f==='number'&&f)||880,du=(typeof d==='number'&&d)||.3;[0,du*.9].forEach((off,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=k?fr*1.26:fr;g.gain.setValueAtTime(0.0001,t+off);g.gain.exponentialRampToValueAtTime(.7,t+off+.02);g.gain.exponentialRampToValueAtTime(.0001,t+off+du);o.connect(g);g.connect(ac.destination);o.start(t+off);o.stop(t+off+du+.02)})}catch(e){}}
 function dots(){const el=$('dots');el.innerHTML='';for(let j=0;j<nq;j++){const d=document.createElement('i');if(j<qi)d.className='done';else if(j===qi)d.className='cur';el.appendChild(d)}}
-$('go').onclick=()=>{qi=0;marks=[];$('done').classList.add('hide');show('run');$('runTitle').textContent=BANK[tk].pic+' '+BANK[tk].title+' — Interviewer';render()};
+$('go').onclick=()=>{unlock();qi=0;marks=[];$('done').classList.add('hide');show('run');$('runTitle').textContent=BANK[tk].pic+' '+BANK[tk].title+' — Interviewer';render()};
 function render(){dots();$('rubric').classList.add('hide');$('time').textContent='';$('status').textContent='Read the question aloud, then press Start timer.';
  const q=BANK[tk].qs[qi];$('qtype').textContent='Question '+(qi+1)+' of '+nq;$('qtext').textContent=q[1];
  if(qi===0){$('introBox').classList.remove('hide');$('introBox').textContent=BANK[tk].intro}else $('introBox').classList.add('hide');

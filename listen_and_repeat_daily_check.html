@@ -73,7 +73,8 @@ KEYS.forEach(k=>{const b=document.createElement('button');b.className='sel';b.te
 function pick(k,b){setK=k;[...setRow.children].forEach(c=>c.classList.toggle('on',c===b));$('go').disabled=false}
 pick(todayK,$('s_'+todayK));$('todayNote').textContent='The round of the day is marked. You can choose a different one, or do all four.';
 $('srNote').textContent=SR?'Automatic check is on (Chrome or Edge).':'This browser cannot listen to you, so the automatic check is off. Use Chrome or Edge on a computer to see which words you missed.';
-function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(f,d){try{unlock();const t=ac.currentTime,fr=(typeof f==='number'&&f)||880,du=(typeof d==='number'&&d)||.3;[0,du*.9].forEach((off,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=k?fr*1.26:fr;g.gain.setValueAtTime(0.0001,t+off);g.gain.exponentialRampToValueAtTime(.7,t+off+.02);g.gain.exponentialRampToValueAtTime(.0001,t+off+du);o.connect(g);g.connect(ac.destination);o.start(t+off);o.stop(t+off+du+.02)})}catch(e){}}
 function dots(cur){const el=$('spkDots');el.innerHTML='';for(let j=0;j<7;j++){const d=document.createElement('i');if(j<cur)d.className='done';else if(j===cur)d.className='cur';el.appendChild(d)}}
 const NUM_OLD={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',30:'thirty'};
 const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
@@ -125,7 +126,7 @@ function finishTurn(){$('live').textContent='';
 function enableNext(){$('next').disabled=false;$('next').textContent=i<6?'Next sentence':'Finish'}
 function startRound(){show('spk');$('done').classList.add('hide');$('play').classList.remove('hide');$('next').classList.remove('hide');$('spkTitle').textContent=DATA[setK].pic+' '+DATA[setK].title;res={};i=0;render()}
 function render(){$('scene').textContent=DATA[setK].pic;$('spkSent').textContent='';$('spkCheck').classList.add('hide');dots(i);$('spkStatus').textContent='Sentence '+(i+1)+' of 7';$('spkTime').textContent='';$('spkInfo').textContent='You will have '+SECS[i]+' seconds to repeat. You hear it only once.';$('play').disabled=false;$('next').disabled=true}
-$('go').onclick=async()=>{useAuto=!!SR;$('warn').classList.add('hide');
+$('go').onclick=async()=>{unlock();useAuto=!!SR;$('warn').classList.add('hide');
  if(useAuto){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){useAuto=false;$('warn').textContent='The microphone is blocked, so the automatic check is off. You will see each sentence after you repeat it.';$('warn').classList.remove('hide')}}
  ensureVoices(()=>startRound())};
 (function(){const s=document.getElementById('voiceSel');if(s)s.onchange=()=>{const v=enVoices().find(x=>x.name===s.value);if(v){chosenVoice=v;try{localStorage.setItem('lrVoice',v.name)}catch(e){}}}})();
