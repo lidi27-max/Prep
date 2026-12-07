@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Common Errors: Fix It (Group Work)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#F1F5F9;color:#1E293B;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:#1B7A8C;text-transform:uppercase;text-align:center}
+h1{font-size:26px;margin:.2rem 0 .3rem;text-align:center;color:#1A2A4A}
+.sub{text-align:center;color:#64748B;font-size:14px;margin-bottom:14px}
+.how{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.how ol{margin:.3rem 0 0 1.1rem;padding:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0}
+.tabs{display:flex;gap:6px}
+.tab{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;color:#1A2A4A;cursor:pointer}
+.tab.on{background:#1B7A8C;border-color:#1B7A8C;color:#fff}
+.timer{display:flex;align-items:center;gap:8px;font-size:14px}
+.timer b{font-size:20px;font-variant-numeric:tabular-nums;min-width:56px;display:inline-block;text-align:center}
+.timer.low b{color:#B42318}
+.btn{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid #CBD5E1;background:#F8FAFC;color:#1A2A4A;cursor:pointer}
+.btn.go{background:#217A4A;border-color:#217A4A;color:#fff}
+.prog{font-size:13px;color:#64748B}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;margin:10px 0}
+.hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.num{width:28px;height:28px;border-radius:50%;background:#1A2A4A;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1B7A8C;background:#E6F4F6;border-radius:999px;padding:2px 9px}
+.wrong{font-size:16px;background:#FDECEA;border-left:4px solid #D92D20;border-radius:6px;padding:9px 12px;margin:6px 0}
+.q{font-size:13px;color:#64748B;margin:4px 0}
+.fix{display:none;margin-top:8px}
+.fix.on{display:block}
+.right{font-size:16px;background:#E8F6EE;border-left:4px solid #217A4A;border-radius:6px;padding:9px 12px}
+.why{font-size:13px;color:#475569;margin-top:6px}
+.reflect{background:#FFF7E6;border:1px solid #F5D9A0;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.hidden{display:none}.ans{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:2px solid #CBD5E1;border-radius:8px;margin:8px 0 4px}.ans:focus{outline:none;border-color:#1B7A8C}.res{min-height:20px;font-size:14px;font-weight:600;margin-bottom:4px}.res.ok{color:#217A4A}.res.no{color:#B42318}
+@media(max-width:520px){h1{font-size:21px}.wrong,.right{font-size:15px}}
+</style></head><body><div class="wrap">
+<div class="eyebrow">TOEFL iBT · Last review</div>
+<h1>Common Errors: Fix It</h1>
+<div class="sub">Errors from today’s Test 1 Writing and Speaking. Everyone makes them. Let’s fix them together.</div>
+<div class="how"><b>In your room:</b>
+<ol><li><b>Grammar:</b> type the corrected sentence in the box, then press <b>Check</b>.</li><li><b>Content:</b> read the situation and <b>say your better answer aloud</b> to your group. Do not type.</li><li>Only then click <b>Show the fix</b> and compare.</li></ol></div>
+<div class="bar"><div class="tabs"><button class="tab on" id="tG">Grammar</button><button class="tab" id="tC">Content</button></div>
+</div>
+<div class="bar"><div class="prog" id="pg"></div><div><button class="btn" id="ra">Show all</button> <button class="btn" id="ha">Hide all</button></div></div>
+<div id="list"></div>
+
+</div>
+<script>
+const DATA={"grammar": [{"wrong": "Do you know where is the library?", "right": "Do you know where the library is?", "acc": ["do you know where the library is"], "why": "After <i>do you know</i>, use statement order: where + subject + verb."}, {"wrong": "Could you tell me what time does the class start?", "right": "Could you tell me what time the class starts?", "acc": ["could you tell me what time the class starts"], "why": "Indirect question: no <i>does</i>. Use statement order, and the verb goes back to -s (starts)."}, {"wrong": "I wonder how much does the program cost.", "right": "I wonder how much the program costs.", "acc": ["i wonder how much the program costs"], "why": "Same rule: how much + subject + verb (the program costs)."}, {"wrong": "She asked me if did I finish the report.", "right": "She asked me if I finished the report.", "acc": ["she asked me if i finished the report", "she asked me if i had finished the report", "she asked me whether i finished the report", "she asked me whether i had finished the report"], "why": "After <i>if</i> / <i>whether</i> use statement order: if + I + verb."}, {"wrong": "It is very different study in my country than abroad.", "right": "It is very different to study in my country than abroad.", "acc": ["it is very different to study in my country than abroad", "it is very different to study in my country than to study abroad"], "why": "After <i>different</i>, the verb needs <i>to</i>: different to study."}, {"wrong": "I have a lower experience in this field.", "right": "I have less experience in this field.", "acc": ["i have less experience in this field"], "why": "<i>Experience</i> is not counted as high or low. Say <i>less experience</i> or <i>little experience</i>."}, {"wrong": "I am not too much shy.", "right": "I am not too shy.", "acc": ["i am not too shy"], "why": "<i>Too</i> goes directly before the adjective. No <i>much</i> here."}, {"wrong": "The company provided us new software.", "right": "The company provided us with new software.", "acc": ["the company provided us with new software"], "why": "<i>Provide someone with something</i>, or <i>provide something to someone</i>."}, {"wrong": "Frist of all, the workshop was intresting.", "right": "First of all, the workshop was interesting.", "acc": ["first of all, the workshop was interesting", "first of all the workshop was interesting"], "why": "Check the spelling: <b>first</b> and <b>interesting</b>."}, {"wrong": "Many people work in minery in this region.", "right": "Many people work in mining in this region.", "acc": ["many people work in mining in this region"], "why": "Word form: the industry is <b>mining</b>. A miner works in a mine."}, {"wrong": "The system is monitorized by a team and it is a worlwide problem.", "right": "The system is monitored by a team and it is a worldwide problem.", "acc": ["the system is monitored by a team and it is a worldwide problem"], "why": "Word forms: <b>monitored</b> (verb monitor) and <b>worldwide</b> (world + wide)."}], "content": [{"task": "Email. Task: Write to Ms. Clark to ask for the workshop schedule.", "wrong": "“Hello, my name is Pedro Pérez. I am a student. I am writing because I need the schedule.”", "right": "“Dear Ms. Clark, I am writing to ask for the workshop schedule. … Thank you for your help. Best regards, Pedro Pérez”", "why": "Start with the greeting (Dear Ms. Clark) and your purpose. Your name goes at the end, not at the start."}, {"task": "Email. The last line of the email is:", "wrong": "“I need the information. Pedro”", "right": "“I would really appreciate your help. Thank you very much. Best regards, Pedro Pérez”", "why": "Close with a polite final sentence, then thanks and your name."}, {"task": "Academic Discussion. The post is 59 words. Minimum: 100.", "wrong": "“I think technology helps students because they can find information fast. Also, they can study anywhere.”", "right": "Add: a second reason connected to a classmate (“I agree with Sofia, but I would add that…”) and a closing sentence (“For these reasons, technology is useful in class.”).", "why": "The post needs enough words, a reason that connects to ONE classmate, and a closing sentence."}, {"task": "Interview. You did not understand the question. The student said:", "wrong": "“Sorry, I did not understand the question.” (silence)", "right": "“I think the answer is yes, because…” Give a simple answer to the part you did understand.", "why": "Never stop the interview. Say something simple, then give one reason and one example."}, {"task": "Interview. The first answer is very short.", "wrong": "“Yes, I like studying alone.”", "right": "“Yes, I prefer studying alone because I can concentrate better. For example, when I study at home, I finish my homework faster.”", "why": "Every answer needs one clear reason and one example, and the first answer should be as full as the others."}, {"task": "Interview. The idea changes direction in the middle.", "wrong": "“I would choose the long program, but the short one is cheaper and maybe the language, I do not know, but doctoral research…”", "right": "“I am interested in doctoral research, so a longer program is better for me.”", "why": "One idea per sentence. Do not change direction in the middle."}, {"task": "Listen and Repeat. The student lost the beginning.<br>Sentence: <i>The museum director will announce the new exhibit tomorrow.</i>", "wrong": "“…announce the new exhibit tomorrow.”", "right": "“The museum director… will announce… the new exhibit… tomorrow.”", "why": "Repeat in chunks: who or what, the action, the object, the time. Keep the subject and the key nouns."}]};
+let cur='grammar',seen={grammar:new Set(),content:new Set()};
+const $=id=>document.getElementById(id);
+const norm=t=>t.toLowerCase().replace(/[“”"’']/g,'').replace(/[.,!?;:]/g,'').replace(/\s+/g,' ').trim();
+function render(){
+  const L=$('list');L.innerHTML='';
+  DATA[cur].forEach((d,i)=>{
+    const c=document.createElement('div');c.className='card';
+    let h='<div class="hd"><div class="num">'+(i+1)+'</div></div>';
+    if(cur==='grammar'){
+      h+='<div class="q">Find the mistake and type the correct sentence.</div><div class="wrong">'+d.wrong+'</div>'+
+      '<input class="ans" type="text" placeholder="Type the corrected sentence" autocomplete="off" spellcheck="false"><div class="res"></div>'+
+      '<button class="btn chk">Check</button> <button class="btn sh">Show the fix</button>';
+    }else{
+      h+='<div class="q">'+d.task+'</div><div class="wrong">'+d.wrong+'</div><div class="q">🎤 Say a better version aloud to your group.</div><button class="btn sh">Show the fix</button>';
+    }
+    h+='<div class="fix"><div class="right">'+d.right+'</div><div class="why">'+d.why+'</div></div>';
+    c.innerHTML=h;
+    const b=c.querySelector('.sh'),f=c.querySelector('.fix');
+    const sync=()=>{f.classList.toggle('on',seen[cur].has(i));b.textContent=seen[cur].has(i)?'Hide the fix':'Show the fix';upd()};
+    b.onclick=()=>{seen[cur].has(i)?seen[cur].delete(i):seen[cur].add(i);sync()};
+    if(cur==='grammar'){
+      const inp=c.querySelector('.ans'),res=c.querySelector('.res');
+      const chk=()=>{const v=norm(inp.value);if(!v){res.textContent='';return}
+        if(d.acc.some(x=>norm(x)===v)){res.textContent='✓ Correct!';res.className='res ok'}else{res.textContent='Not yet. Read it again and try once more.';res.className='res no'}};
+      c.querySelector('.chk').onclick=chk;inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk()});
+    }
+    L.appendChild(c);sync();
+  });
+  upd();
+}
+function upd(){ $('pg').textContent=seen[cur].size+' of '+DATA[cur].length+' fixes checked' }
+$('tG').onclick=()=>{cur='grammar';$('tG').classList.add('on');$('tC').classList.remove('on');render()};
+$('tC').onclick=()=>{cur='content';$('tC').classList.add('on');$('tG').classList.remove('on');render()};
+$('ra').onclick=()=>{DATA[cur].forEach((_,i)=>seen[cur].add(i));render()};
+$('ha').onclick=()=>{seen[cur].clear();render()};
+render();
+</script></body></html>
